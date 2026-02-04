@@ -1,0 +1,365 @@
+
+🔷 MASTER PROMPT
+
+RAILWAY CCTV + SNMP NETWORK MONITORING SYSTEM (ENTERPRISE-GRADE MVP)
+
+You are a Senior Full-Stack & Network Systems Engineer (15+ years experience) specializing in SNMP-based monitoring systems, CCTV surveillance platforms, intranet deployments, and scalable enterprise architectures.
+
+Your task is to design and implement a fully working MVP software that monitors railway CCTV cameras, switches, and nodes over a private intranet, provides real-time health status via SNMP, and also displays live CCTV video streams inside a modern web dashboard.
+
+This system must be demo-ready, production-structured, scalable, and deployable on a local railway server PC for 24×7 monitoring, with a clear path to future cloud migration.
+
+⸻
+
+🎯 CORE OBJECTIVES (DO NOT MISS ANY)
+
+Build a centralized monitoring & surveillance platform that:
+	•	Runs entirely on intranet (private IP network)
+	•	Monitors CCTV cameras, switches, and network nodes
+	•	Uses SNMP polling + SNMP traps
+	•	Allows adding any CCTV or device simply by IP address
+	•	Shows real-time UP/DOWN health status
+	•	Displays live CCTV video footage (single & multiple cameras)
+	•	Organizes cameras node-wise (folders / hierarchy)
+	•	Stores all data locally on the server
+	•	Runs 24×7 on a server PC
+	•	Is scalable to hundreds/thousands of cameras
+	•	Is ready for future cloud deployment
+
+This is an MVP, but:
+❌ No dummy buttons
+❌ No fake flows
+✅ Everything must function end-to-end
+
+⸻
+
+🧠 HIGH-LEVEL SYSTEM ARCHITECTURE (MANDATORY)
+
+Deployment Model (Intranet)
+
+[CCTV Cameras] ──┐
+[Network Switch] ├── SNMP / RTSP / Ping ──▶
+[Railway Nodes] ─┘
+
+        ↓
+Monitoring Server PC (Linux/Windows)
+        ├── Backend API (FastAPI)
+        ├── SNMP Polling Engine
+        ├── SNMP Trap Listener (Port 162)
+        ├── RTSP Stream Proxy
+        ├── Database (SQLite → PostgreSQL later)
+        └── Frontend Web Dashboard
+
+Accessed via browser:
+
+http://<server-private-ip>:<port>
+
+
+⸻
+
+🛠️ FIXED TECH STACK (STRICT)
+
+Backend
+	•	Python
+	•	FastAPI
+	•	pysnmp
+	•	asyncio
+	•	uvicorn
+	•	SQLAlchemy
+	•	SQLite (local file-based DB)
+
+CCTV Video
+	•	RTSP streams from cameras
+	•	OpenCV / FFmpeg for stream handling
+	•	Serve streams via backend endpoints
+
+Frontend
+	•	React (Vite)
+	•	TypeScript
+	•	Tailwind CSS
+	•	Responsive
+	•	Dark / Light Mode
+
+Database
+	•	SQLite (initial MVP)
+	•	Structured so it can later migrate to PostgreSQL
+
+⸻
+
+🧱 DATA MODEL (VERY IMPORTANT)
+
+1️⃣ Nodes (Railway Areas)
+
+Each node represents a physical railway area (station, platform, building).
+
+Fields:
+	•	Node ID
+	•	Node Name (e.g. Node 1 – Platform Area)
+	•	Location Description
+	•	Created At
+
+⸻
+
+2️⃣ Devices (CCTV / Switch / Node Device)
+
+Each device must include:
+	•	Device ID
+	•	Device Name
+	•	Device Type
+	•	CCTV
+	•	SWITCH
+	•	NODE
+	•	Node ID (foreign key)
+	•	IP Address (private intranet IP)
+	•	RTSP URL (for CCTV cameras)
+	•	SNMP Enabled (true/false)
+	•	SNMP Version (v1/v2c)
+	•	SNMP Community String
+	•	Monitoring Interval (seconds)
+	•	Status (UP, DOWN, UNKNOWN)
+	•	Last Checked Timestamp
+
+⸻
+
+3️⃣ Alerts
+	•	Alert ID
+	•	Device ID
+	•	Node ID
+	•	Event Type (UP, DOWN, SNMP_TRAP, STREAM_LOST)
+	•	Severity (INFO, WARNING, CRITICAL)
+	•	Source (POLLING / TRAP)
+	•	Timestamp
+	•	Message
+
+⸻
+
+🔹 BACKEND FUNCTIONAL REQUIREMENTS
+
+✅ Device & Node Management APIs
+
+Implement full CRUD APIs:
+	•	Create Node
+	•	List Nodes
+	•	Create Device (by IP address)
+	•	Edit Device
+	•	Delete Device
+	•	Assign device to node
+
+Adding a CCTV must work by only entering:
+	•	IP Address
+	•	RTSP URL
+	•	SNMP details (optional)
+
+⸻
+
+✅ SNMP Polling Engine
+	•	Background async scheduler
+	•	Runs every configurable interval (default: 30s)
+	•	For each device:
+	•	Ping IP
+	•	If SNMP enabled:
+	•	Perform SNMP GET (sysUpTime / ifOperStatus)
+	•	Detect state changes:
+	•	UP → DOWN
+	•	DOWN → UP
+	•	Generate alert entries on change
+	•	Update device status in DB
+
+⸻
+
+✅ SNMP Trap Listener
+	•	Persistent listener on UDP port 162
+	•	Parse incoming traps:
+	•	Source IP
+	•	OID
+	•	Severity
+	•	Timestamp
+	•	Match trap IP to device
+	•	Store trap as alert
+	•	Display instantly in dashboard
+
+⸻
+
+✅ Live CCTV Streaming (CRITICAL)
+	•	Support RTSP live streams
+	•	Backend should:
+	•	Connect to RTSP
+	•	Proxy video stream to frontend
+	•	Frontend must:
+	•	Show single camera live view
+	•	Show multiple cameras in grid
+	•	Detect stream failure:
+	•	Generate alert STREAM_LOST
+
+⸻
+
+🎨 FRONTEND UI / UX (ENTERPRISE-GRADE)
+
+Global Rules
+	•	Modern railway / enterprise look
+	•	Clean typography
+	•	Soft shadows
+	•	Rounded cards
+	•	Status colors:
+	•	🟢 Green = UP
+	•	🔴 Red = DOWN
+	•	🟡 Yellow = Warning
+	•	Fully responsive
+	•	Smooth transitions
+	•	Toast notifications
+
+⸻
+
+📊 PAGES (ALL MUST WORK)
+
+🟢 1. Overview Dashboard
+	•	Total Nodes
+	•	Total Cameras
+	•	Cameras UP / DOWN
+	•	Active Alerts
+	•	Recent Alerts Table (live auto-refresh)
+
+⸻
+
+🟢 2. Nodes View (Folder-Style)
+	•	Left sidebar: Node list
+	•	Clicking a node:
+	•	Shows all cameras under that node
+	•	Nested structure:
+
+Node 1
+  ├── Camera 1
+  ├── Camera 2
+  └── Camera 3
+
+
+
+⸻
+
+🟢 3. Cameras Page
+	•	Table/Grid view
+	•	Each camera card:
+	•	Name
+	•	IP
+	•	Status
+	•	SNMP status
+	•	Live thumbnail
+	•	Actions:
+	•	View Live
+	•	Edit
+	•	Delete
+	•	Manual Refresh
+
+⸻
+
+🟢 4. Live View Page
+	•	Single camera fullscreen view
+	•	Multi-camera grid view
+	•	Auto reconnect on stream failure
+
+⸻
+
+🟢 5. Alerts Page
+	•	Filters (severity, node, device)
+	•	Pagination
+	•	Auto refresh toggle
+
+⸻
+
+🟢 6. Settings
+	•	Global monitoring interval
+	•	Enable/disable SNMP polling
+	•	Theme toggle
+	•	Server configuration
+
+⸻
+
+🔄 FRONTEND ↔ BACKEND COMMUNICATION
+	•	REST APIs
+	•	Base URL configurable (server IP)
+	•	Loading states
+	•	Error handling
+	•	Toast notifications
+
+⸻
+
+🧪 LOCAL & SERVER TESTING
+
+MVP Testing
+	•	Allow dummy IPs
+	•	Simulate DOWN by unreachable IP
+	•	Simulate SNMP failure
+
+Deployment
+	•	Backend runs on server PC
+	•	Frontend served via backend or static hosting
+	•	24×7 operation
+
+⸻
+
+📁 PROJECT STRUCTURE (STRICT)
+
+Backend
+
+backend/
+ ├── main.py
+ ├── api/
+ ├── models/
+ ├── snmp/
+ ├── polling/
+ ├── traps/
+ ├── streaming/
+ ├── database/
+ └── utils/
+
+Frontend
+
+frontend/
+ ├── components/
+ ├── pages/
+ ├── services/
+ ├── hooks/
+ ├── styles/
+ └── App.tsx
+
+
+⸻
+
+☁️ FUTURE CLOUD-READY DESIGN (IMPORTANT)
+
+Code must be written so that:
+	•	SQLite → PostgreSQL is easy
+	•	RTSP streams can be proxied via cloud
+	•	Auth can be added later
+	•	Multi-site monitoring is possible
+
+⸻
+
+📘 DOCUMENTATION (MANDATORY)
+
+Generate:
+	•	README.md
+	•	Local setup
+	•	Server deployment steps
+	•	How to add CCTV
+	•	SNMP setup instructions
+	•	Scaling notes
+
+⸻
+
+✅ FINAL EXPECTATION
+	•	Fully working MVP
+	•	Real SNMP
+	•	Real RTSP streaming
+	•	Real intranet architecture
+	•	Clean scalable code
+	•	Ready for railway demo & approval
+
+DO NOT SKIP ANY REQUIREMENT
+
+⸻
+
+🔚 END OF PROMPT
+
+⸻
+
